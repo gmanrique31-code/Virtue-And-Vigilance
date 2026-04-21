@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIRTUE & VIGILANCE | Ethical Integrity Scanner</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --tech-blue: #0047FF;
+            --dark: #1a1a1a;
+            --gray: #f5f5f5;
+            --accent: #e63946;
+            --success: #2a9d8f;
+            --warning: #ffcc00;
+        }
+
+        body { font-family: 'Helvetica Neue', sans-serif; background: var(--bg); color: var(--dark); margin: 0; padding: 0; transition: filter 0.3s ease; }
+        
+        /* --- RESOURCES SIMULATION --- */
+        .low-resources-active { filter: blur(12px) grayscale(50%); cursor: wait !important; }
+        .low-resources-active .action-btn, .low-resources-active input { cursor: wait !important; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; transition: transform 0.1s; }
+        header { text-align: center; border-bottom: 2px solid var(--dark); padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { text-transform: uppercase; letter-spacing: 5px; font-weight: 300; margin: 0; }
+
+        .action-btn { background: var(--dark); color: white; border: none; padding: 15px 30px; cursor: pointer; text-transform: uppercase; font-weight: bold; transition: all 0.2s; position: relative; }
+        .action-btn:hover:not(:disabled) { background: #333; }
+        .action-btn:disabled { background: #ccc; color: #666; cursor: not-allowed; }
+
+        /* --- APATHY ALERT & EFFECTS --- */
+        .apathy-banner { background: var(--warning); color: #000; padding: 15px; text-align: center; font-weight: bold; margin-bottom: 20px; display: none; border: 2px solid #000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .apathy-glow { animation: pulse-warning 1.5s infinite; border: 2px solid var(--warning) !important; }
+        @keyframes pulse-warning { 0% { box-shadow: 0 0 0px var(--warning); } 50% { box-shadow: 0 0 20px var(--warning); } 100% { box-shadow: 0 0 0px var(--warning); } }
+
+        /* --- CALCULATOR --- */
+        .calculator-box { background: var(--gray); padding: 30px; margin-bottom: 40px; border: 1px solid #ddd; text-align: center; transition: transform 0.05s; }
+        .score-display { font-size: 65px; font-weight: bold; margin: 15px 0; }
+        
+        /* --- STRESS TEST --- */
+        .stress-section { background: #f9f9f9; padding: 40px; margin-bottom: 40px; text-align: center; border: 2px solid #000; border-radius: 8px; }
+        .stress-bar-container { width: 100%; height: 35px; background: #ddd; margin: 20px 0; border-radius: 20px; overflow: hidden; border: 2px solid #000; }
+        #stress-bar { width: 0%; height: 100%; background: var(--accent); transition: width 0.1s linear; }
+        #relax-alert { display: none; color: var(--accent); font-weight: bold; font-size: 22px; margin-top: 15px; text-transform: uppercase; }
+
+        @keyframes shake-extreme {
+            0% { transform: translate(0,0); }
+            25% { transform: translate(5px, 5px); }
+            50% { transform: translate(-5px, -5px); }
+            100% { transform: translate(0,0); }
+        }
+
+        /* --- SUBSIDIARITY & WALL --- */
+        .subsidiarity-box, .wall-section { background: #fff; padding: 30px; margin-bottom: 40px; border: 1px solid #000; transition: all 0.3s; }
+        input { padding: 12px; width: 80%; margin-bottom: 15px; border: 1px solid #ccc; font-family: inherit; }
+        .wall-list { list-style: none; padding: 0; text-align: left; max-width: 600px; margin: 20px auto; }
+        .wall-list li { background: #f0f0f0; padding: 12px; margin-bottom: 8px; border-left: 5px solid var(--tech-blue); font-size: 14px; }
+
+        /* --- RESTART SCREEN --- */
+        #restart-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #fff; z-index: 10000; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="resource-toggle-container" style="position: fixed; top: 20px; right: 20px; z-index: 10002;">
+        <button class="action-btn" id="blur-btn" onclick="toggleResources()" style="background:var(--tech-blue); box-shadow: 0 4px 10px rgba(0,0,0,0.3);">SIMULATE LACK OF RESOURCES</button>
+    </div>
+
+<div class="container" id="content-wrap">
+    <header>
+        <h1>VIRTUE & VIGILANCE</h1>
+        <p>Character Engineering & Ethical Recovery</p>
+    </header>
+
+    <div id="apathy-alert" class="apathy-banner">
+        ⚠️ HIGH APATHY DETECTED: You have disconnected from the community. System Locked. <br>
+        <span style="font-size: 14px; font-weight: normal;">Earn points by proposing local solutions in the Subsidiarity section below to restore empathy and unlock the system.</span>
+    </div>
+    
+    <section class="calculator-box" id="calc-vibration">
+        <div id="status-label" style="font-weight: bold; letter-spacing: 2px;">SYSTEM STATUS: STABLE</div>
+        <div class="score-display" id="main-score">0</div>
+        <div style="font-size: 12px; color: #999;" id="cheat-counter">Shortcuts this week: 0</div>
+        
+        <br>
+        <button class="action-btn" style="background: var(--accent);" onclick="addShortcut()">TAKE A SHORTCUT (-390 pts)</button>
+
+        <div class="repair-controls" id="repair-module" style="display:none; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 20px;">
+            <p style="font-size: 14px;">Repair Foundation:</p>
+            <select id="value-select" style="padding:10px; margin-bottom:10px;">
+                <option value="">-- Select Principle --</option>
+                <option value="Dignity">Human Dignity</option>
+                <option value="Solidarity">Solidarity</option>
+                <option value="Justice">Justice</option>
+            </select>
+            <br>
+            <button class="action-btn" id="fix-btn" onclick="fixDebt()" style="background: var(--success);">REPAIR DEBT (+390 pts)</button>
+        </div>
+    </section>
+
+    <section class="subsidiarity-box" id="subsidiarity-section">
+        <h3>SUBSIDIARITY (Fight Apathy)</h3>
+        <p>Apathy is the rust of the soul. Propose a local action to unlock the system and heal your debt:</p>
+        <input type="text" id="sub-input" placeholder="How will you help your community today?">
+        <button class="action-btn" onclick="doSubsidiarity()" style="background: var(--tech-blue);">ACT LOCALLY (+390 pts)</button>
+    </section>
+
+    <section class="stress-section" id="stress-area">
+        <h3>CONSCIENCE STRESS TEST</h3>
+        <p style="font-style: italic; font-size: 14px; color: #666;">Hold the button to release accumulated ethical pressure.</p>
+        <div class="stress-bar-container">
+            <div id="stress-bar"></div>
+        </div>
+        <button class="action-btn" id="stress-btn" onmousedown="startStress()" onmouseup="stopStress()" onmouseleave="stopStress()">APPLY PRESSURE</button>
+        <div id="relax-alert" style="font-style: italic; color: var(--success); font-weight: 300;">"Peace begins within you. Take a deep breath. You are more than your stress."</div>
+    </section>
+
+    <section class="wall-section">
+        <h3>DAILY GOOD DEEDS</h3>
+        <p>Record the positive actions you have performed today:</p>
+        <input type="text" id="wall-input" placeholder="Today, I helped by...">
+        <button class="action-btn" onclick="postWall()">LOG ACTION</button>
+        <ul class="wall-list" id="wall-list"></ul>
+    </section>
+</div>
+
+<div id="restart-screen">
+    <h1 style="color: var(--accent); font-size: 45px;">TOTAL SYSTEM COLLAPSE</h1>
+    <p style="max-width: 600px; font-size: 18px; padding: 20px; line-height: 1.6;">
+        The debt of your shortcuts has caused a fatal structural error. <br>
+        Your integrity can no longer hold the weight of your choices. <br><br>
+        <strong>RECONSTRUCTION REQUIRED.</strong>
+    </p>
+    <button class="action-btn" onclick="location.reload()" style="background: var(--success); padding: 20px 50px;">RESTART FROM ZERO</button>
+</div>
+
+<script>
+    let score = 0;
+    let shortcuts = 0;
+    let stress = 0;
+    let isApathyActive = false;
+    let isResourcesActive = false;
+    let stressInterval = null;
+
+    function addShortcut() {
+        score -= 390;
+        shortcuts++;
+        
+        // Activa la apatía cada 2 atajos
+        if (shortcuts > 0 && shortcuts % 2 === 0) {
+            isApathyActive = true; 
+        }
+        updateUI();
+    }
+
+    function fixDebt() {
+        if (isApathyActive) return; // Bloqueado por apatía
+        if (!document.getElementById('value-select').value) return alert("Select a Principle!");
+        
+        score += 390;
+        if (score > 0) score = 0;
+        updateUI();
+    }
+
+    function doSubsidiarity() {
+        const input = document.getElementById('sub-input');
+        if (!input.value) return alert("You must propose a real local solution to fight apathy!");
+        
+        score += 390;
+        if (score > 0) score = 0;
+        
+        // Curar la apatía
+        isApathyActive = false; 
+        input.value = "";
+        
+        alert("Action registered! Apathy levels reduced. System unlocked.");
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('main-score').innerText = score;
+        document.getElementById('cheat-counter').innerText = `Shortcuts this week: ${shortcuts}`;
+        
+        const calcBox = document.getElementById('calc-vibration');
+        const repairMod = document.getElementById('repair-module');
+        const apathyAlert = document.getElementById('apathy-alert');
+        const fixBtn = document.getElementById('fix-btn');
+        const subSection = document.getElementById('subsidiarity-section');
+        const statusLabel = document.getElementById('status-label');
+
+        if (score < 0) {
+            repairMod.style.display = "block";
+            let intensity = Math.abs(score) / 400;
+            calcBox.style.animation = `shake-extreme ${0.6 / intensity}s infinite`;
+            statusLabel.innerText = "SYSTEM STATUS: DAMAGED";
+            statusLabel.style.color = "var(--accent)";
+        } else {
+            repairMod.style.display = "none";
+            calcBox.style.animation = "none";
+            statusLabel.innerText = "PLEASE PRESS THE BUTTON FOR EVERY SHORTCUT OR UNETHICAL ACTION TAKEN THIS WEEK";
+            statusLabel.style.color = "var(--dark)";
+        }
+
+        // Lógica visual de la Apatía
+        if (isApathyActive) {
+            apathyAlert.style.display = "block";
+            fixBtn.disabled = true;
+            fixBtn.innerText = "LOCKED BY APATHY";
+            subSection.classList.add('apathy-glow'); // Brillo amarillo
+        } else {
+            apathyAlert.style.display = "none";
+            fixBtn.disabled = false;
+            fixBtn.innerText = "REPAIR DEBT (+390 pts)";
+            subSection.classList.remove('apathy-glow');
+        }
+
+        // Colapso
+        if (score <= -3900) {
+            document.getElementById('restart-screen').style.display = "flex";
+        }
+    }
+
+    function startStress() {
+        const bar = document.getElementById('stress-bar');
+        const alertMsg = document.getElementById('relax-alert');
+        const area = document.getElementById('stress-area');
+        
+        stressInterval = setInterval(() => {
+            if (stress < 100) {
+                stress += 2;
+                bar.style.width = stress + "%";
+                area.style.transform = `translate(${Math.random()*6-3}px, ${Math.random()*6-3}px)`;
+            } else {
+                clearInterval(stressInterval);
+                alertMsg.style.display = "block";
+                document.getElementById('stress-btn').style.display = "none";
+                setTimeout(() => {
+                    alertMsg.style.display = "none";
+                    document.getElementById('stress-btn').style.display = "inline-block";
+                    stress = 0;
+                    bar.style.width = "0%";
+                    area.style.transform = "translate(0,0)";
+                }, 4000);
+            }
+        }, 50);
+    }
+
+    function stopStress() { 
+        clearInterval(stressInterval); 
+        document.getElementById('stress-area').style.transform = "translate(0,0)"; 
+    }
+
+    function toggleResources() {
+        isResourcesActive = !isResourcesActive;
+        const btn = document.getElementById('blur-btn');
+        if (isResourcesActive) {
+            document.body.classList.add('low-resources-active');
+            btn.innerText = "RESTORE RESOURCES (CLICK)";
+            btn.style.background = "var(--accent)";
+        } else {
+            document.body.classList.remove('low-resources-active');
+            btn.innerText = "SIMULATE LACK OF RESOURCES";
+            btn.style.background = "var(--tech-blue)";
+        }
+    }
+
+    function postWall() {
+        const input = document.getElementById('wall-input');
+        if (!input.value) return;
+        const li = document.createElement('li');
+        li.innerText = "GOOD DEED: " + input.value;
+        document.getElementById('wall-list').prepend(li);
+        input.value = "";
+    }
+</script>
+</body>
+</html>
